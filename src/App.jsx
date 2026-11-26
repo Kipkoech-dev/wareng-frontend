@@ -4,6 +4,19 @@ import './App.css'
 
 const API = 'https://wareng-backend.onrender.com/api'
 
+const formatDeparture = (d) => {
+  if (!d) return "";
+  return new Date(d).toLocaleString("en-KE", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+};
+
 function Home() {
   const [buses, setBuses] = useState([])
   const [selectedBus, setSelectedBus] = useState(null)
@@ -87,13 +100,18 @@ const handleBooking = async (e) => {
       <p className="found">{filteredBuses.length} vehicles found</p>
 
       {filteredBuses.map(bus=>(
-        <div key={bus.id} className="Car-card">
+        <div key={bus.id} className="bus-card">
           <div>
             <strong>{bus.bus_name}</strong>
-            <div className="route">{bus.source} to {bus.destination}</div>
-            <div className="seats-info">{bus.available_seats}/{bus.total_seats} seats left - {bus.departure_time}</div>
+            <div className="route">
+              <span>FROM: {bus.source}</span>
+              <span style={{color:"#1a4dff", margin:"0 6px", fontWeight:"bold"}}> → </span>
+              <span>TO: {bus.destination}</span>
+            </div>
+            <div className="seats-info">🕒 {formatDeparture(bus.departure_time)}</div>
+            <div className="seats-info">💺 {bus.available_seats} / {bus.total_seats} seats left</div>
           </div>
-          <div className="Car-right"><div className="price">Ksh {bus.price}</div><button onClick={()=>openBus(bus)} className="btn-book">Book</button></div>
+          <div className="bus-right"><div className="price">Ksh {bus.price}</div><button onClick={()=>openBus(bus)} className="btn-book">Book</button></div>
         </div>
       ))}
 
@@ -103,7 +121,7 @@ const handleBooking = async (e) => {
         <div className="modal-overlay">
           <div className="modal">
             <h2 className="modal-title">Book {selectedBus.bus_name}</h2>
-            <p className="modal-sub">{selectedBus.source} to {selectedBus.destination} - Ksh {selectedBus.price} / seat</p>
+            <p className="modal-sub">FROM: {selectedBus.source} → TO: {selectedBus.destination} • 🕒 {formatDeparture(selectedBus.departure_time)} • Ksh {selectedBus.price} / seat</p>
             <form onSubmit={handleBooking}>
               <input className="input" placeholder="Full Name" value={form.passenger_name} onChange={e=>setForm({...form, passenger_name:e.target.value})} required />
               <input className="input" placeholder="Phone e.g. 0712345678" value={form.passenger_phone} onChange={e=>setForm({...form, passenger_phone:e.target.value})} required />

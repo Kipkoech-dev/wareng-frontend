@@ -119,3 +119,69 @@ body { background: #f0f4ff; margin: 0; }
   cursor: not-allowed !important;
   opacity: 0.7;
 }
+/* --- NEW BUS CARD DESIGN --- */
+.bus-card {
+  background: white !important;
+  border-radius: 16px !important;
+  padding: 16px !important;
+  margin-bottom: 14px !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08) !important;
+  border-left: 5px solid #1a4dff !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 12px !important;
+  text-align: left !important;
+}
+
+.bus-card strong {
+  font-size: 17px;
+  color: #111;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.route {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222;
+  margin: 6px 0;
+}
+
+.seats-info {
+  font-size: 14px;
+  color: #555;
+  margin: 3px 0;
+  background: #f1f5ff;
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-right: 6px;
+}
+
+.car-right {
+  text-align: right;
+  min-width: 110px;
+}
+
+.price {
+  font-size: 19px;
+  font-weight: 800;
+  color: #0a7a42;
+  margin-bottom: 8px;
+}
+
+.car-right button {
+  background: #1a4dff;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+}
+
+.car-right button:hover {
+  background: #0d33b8;
+}
