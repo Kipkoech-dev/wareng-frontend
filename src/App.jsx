@@ -128,28 +128,55 @@ const handleBooking = async (e) => {
 
               <p className="seat-label">Pick Your Seat(s) - Tap to select</p>
               <p className="seats-left-info">{selectedBus.available_seats} seats left out of {selectedBus.total_seats} • Green = Free • Grey = Booked • Orange = Your Pick</p>
-              <div className="seat-grid">
-                <div className="driver">FRONT - Driver</div>
-                  {Array.from({length: selectedBus.total_seats}, (_, i) => {
-                    const seatNum = i+1
-                    const isPicked = pickedSeats.includes(seatNum)
-                    const isBooked = bookedSeats.includes(seatNum)
+                <div className="car-layout">
+                  {/* FRONT ROW: Driver + Seat 1 */}
+                  <div className="seat-row front-row">
+                    <div className="driver-seat">🚗<br/>Driver</div>
+                    <div className="aisle"></div>
+                    <div
+                      key={1}
+                      onClick={() => {
+                        if (bookedSeats.includes(1)) return;
+                        if (pickedSeats.includes(1)) setPickedSeats(pickedSeats.filter(s => s !== 1));
+                        else if (pickedSeats.length < 5) setPickedSeats([...pickedSeats, 1]);
+                        else alert('Max 5 seats per booking');
+                      }}
+                      className={bookedSeats.includes(1) ? 'seat seat-booked' : pickedSeats.includes(1) ? 'seat seat-picked' : 'seat'}
+                    >{1}</div>
+                  </div>
+
+                  {/* BACK ROWS: 2 seats | aisle | 2 seats */}
+                  {Array.from({ length: Math.ceil((selectedBus.total_seats - 1) / 4) }, (_, rowIdx) => {
+                    const rowSeats = [2,3,4,5].map(n => n + rowIdx * 4).filter(n => n <= selectedBus.total_seats);
                     return (
-                      <div
-                        key={seatNum}
-                        onClick={()=>{
-                          if(isBooked) return;
-                          if(isPicked) setPickedSeats(pickedSeats.filter(s=>s!==seatNum))
-                          else if(pickedSeats.length < 5) setPickedSeats([...pickedSeats, seatNum])
-                          else alert('Max 5 seats per booking')
-                        }}
-                        className={isBooked ? 'seat seat-booked' : isPicked ? 'seat seat-picked' : 'seat'}
-                      >
-                        {seatNum}
+                      <div key={rowIdx} className="seat-row">
+                        {rowSeats.slice(0,2).map(seatNum => (
+                          <div key={seatNum}
+                            onClick={() => {
+                              if (bookedSeats.includes(seatNum)) return;
+                              if (pickedSeats.includes(seatNum)) setPickedSeats(pickedSeats.filter(s => s !== seatNum));
+                              else if (pickedSeats.length < 5) setPickedSeats([...pickedSeats, seatNum]);
+                              else alert('Max 5 seats per booking');
+                            }}
+                            className={bookedSeats.includes(seatNum) ? 'seat seat-booked' : pickedSeats.includes(seatNum) ? 'seat seat-picked' : 'seat'}
+                          >{seatNum}</div>
+                        ))}
+                        <div className="aisle"></div>
+                        {rowSeats.slice(2).map(seatNum => (
+                          <div key={seatNum}
+                            onClick={() => {
+                              if (bookedSeats.includes(seatNum)) return;
+                              if (pickedSeats.includes(seatNum)) setPickedSeats(pickedSeats.filter(s => s !== seatNum));
+                              else if (pickedSeats.length < 5) setPickedSeats([...pickedSeats, seatNum]);
+                              else alert('Max 5 seats per booking');
+                            }}
+                            className={bookedSeats.includes(seatNum) ? 'seat seat-booked' : pickedSeats.includes(seatNum) ? 'seat seat-picked' : 'seat'}
+                          >{seatNum}</div>
+                        ))}
                       </div>
-                    )
+                    );
                   })}
-              </div>
+                </div>
               <p className="picked-info">Picked: <strong>{pickedSeats.join(', ') || 'None'}</strong> - {pickedSeats.length} seat(s) = <strong className="green">Ksh {pickedSeats.length * parseFloat(selectedBus.price)}</strong></p>
 
               <div className="form-row"><button type="button" onClick={()=>setSelectedBus(null)} className="btn-cancel">Cancel</button><button type="submit" className="btn-confirm" disabled={isBooking}>{isBooking ? 'Booking... Please Wait...' : `Book ${pickedSeats.length} Seat(s)`}</button></div>
