@@ -235,19 +235,38 @@ const payNow = async () => {
     const data = await res.json()
     console.log('PAY RESULT:', data)
 
-    if (res.ok) {
-      // NEVER replace booking with incomplete data.
-      // Just update the 2 fields we know, keep everything else.
-      setBooking(prev => ({
-        ...prev,
-        payment_status: 'paid',
-        mpesa_code: data.mpesa_code || data.CheckoutRequestID || data.checkout_id || prev.mpesa_code
-      }))
-      setMpesaStep('success')
-    } else {
+    if (!res.ok) {
       alert('Payment failed: ' + (data.error || data.detail || 'Try again'))
       setMpesaStep(null)
+      return
     }
+
+    // STK sent - DO NOT mark as paid. Stay PENDING and wait for real callback.
+    setBooking(prev => ({ ...prev, payment_status: 'pending' }))
+    setMpesaStep('paying')
+
+    // Poll server every 3 seconds for up to 2 minutes
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 3000))
+      const check = await fetch(API + '/bookings/' + booking.id + '/')
+      if (check.ok) {
+        const fresh = await check.json()
+        setBooking(fresh)
+        if (fresh.payment_status === 'paid') {
+          setMpesaStep('success')
+          return
+        }
+        if (fresh.payment_status === 'failed') {
+          setMpesaStep(null)
+          return
+        }
+      }
+    }
+    // Timeout - still pending, let user check again
+    setMpesaStep(null)
+    alert('Still waiting for M-Pesa. If you paid, refresh Track page.')
+    fetchBooking(booking.id)
+
   } catch (e) {
     alert('Payment failed, try again')
     setMpesaStep(null)
@@ -283,17 +302,28 @@ const payNow = async () => {
             <div className="step"><div className={booking.payment_status==='paid' ? 'step-dot done' : 'step-dot todo'}>3</div><span className={booking.payment_status==='paid' ? '' : 'muted'}>Ticket Ready</span></div>
           </div>
 
-          {booking.payment_status!=='paid' && mpesaStep!=='paying' && mpesaStep!=='success' && (
-            <button onClick={payNow} className="btn-mpesa">Pay Ksh {booking.total_amount} via M-Pesa</button>
-          )}
-          {mpesaStep==='paying' && <div className="paying-box">STK Push sent to {booking.passenger_phone}<br/>Enter PIN...<br/>Waiting...</div>}
-          {booking.payment_status==='paid' && (
-            <div className="ticket-box">
-              <div className="big-emoji">TICKET CONFIRMED</div>
-              <p>M-Pesa Code: <strong>{booking.mpesa_code}</strong></p><p className="ticket-note">Show this at boarding!</p>
-              <div className="ticket-link"><strong>Share Link:</strong><br/>{window.location.href}</div>
-            </div>
-          )}
+            {booking.payment_status !== 'paid' && mpesaStep !== 'paying' && (
+              <button onClick={payNow} className="btn-mpesa">Pay Ksh {booking.total_amount} via M-Pesa</button>
+            )}
+
+            {mpesaStep === 'paying' && booking.payment_status !== 'paid' && (
+              <div className="paying-box">STK Push sent to {booking.passenger_phone}<br/>Enter PIN...<br/>Waiting...</div>
+            )}
+
+            {booking.payment_status === 'paid' && (
+              <div className="ticket-box">
+                <div className="big-emoji">🎫 TICKET CONFIRMED</div>
+                <p>M-Pesa Code: <strong>{booking.mpesa_code}</strong></p>
+                <p className="ticket-note">Show this at boarding!</p>
+                <div className="ticket-link"><strong>Share Link:</strong><br/>{window.location.href}</div>
+              </div>
+            )}
+
+            {booking.payment_status === 'failed' && (
+              <div className="paying-box" style={{background: '#fee2e2', color: '#b91c1c'}}>
+                ❌ Payment Failed / Cancelled<br/>Wrong PIN or you cancelled.<br/>Please try Pay again.
+              </div>
+            )}
           <button onClick={()=>{setBooking(null); setBookingId('')}} className="btn-track-another">Track Another</button>
         </div>
       )}
