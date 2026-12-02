@@ -20,7 +20,7 @@ const formatDeparture = (d) => {
 function Home() {
   const [buses, setBuses] = useState([])
   const [selectedBus, setSelectedBus] = useState(null)
-  const [form, setForm] = useState({ passenger_name: '', passenger_phone: '', id_number: '', boarding_point: '', dropoff_point: '', next_of_kin_name: '', next_of_kin_phone: '' })
+  const [form, setForm] = useState({ passenger_name: '', passenger_phone: '', id_number: '', boarding_point: '', dropoff_point: '', next_of_kin_phone: '' })
   const [isBooking, setIsBooking] = useState(false) 
   const [pickedSeats, setPickedSeats] = useState([])
   const [bookings, setBookings] = useState([]);
@@ -59,7 +59,6 @@ const handleBooking = async (e) => {
         id_number: form.id_number,
         boarding_point: form.boarding_point,
         dropoff_point: form.dropoff_point,
-        next_of_kin_name: form.next_of_kin_name,
         next_of_kin_phone: form.next_of_kin_phone,
         seats_booked: pickedSeats.length,
         seat_numbers: pickedSeats.join(","),
@@ -128,13 +127,14 @@ const handleBooking = async (e) => {
             <h2 className="modal-title">Book {selectedBus.bus_name}</h2>
             <p className="modal-sub">FROM: {selectedBus.source} → TO: {selectedBus.destination} • 🕒 {formatDeparture(selectedBus.departure_time)} • Ksh {selectedBus.price} / seat</p>
             <form onSubmit={handleBooking}>
+              <div className="form-grid">
               <input className="input" placeholder="Full Name" value={form.passenger_name} onChange={e=>setForm({...form, passenger_name:e.target.value})} required />
               <input className="input" placeholder="Phone e.g. 0712345678" value={form.passenger_phone} onChange={e=>setForm({...form, passenger_phone:e.target.value})} required />
               <input className="input" placeholder="ID / Passport Number" value={form.id_number} onChange={e=>setForm({...form, id_number:e.target.value})} required />
               <input className="input" placeholder="Boarding Point e.g. Eldoret - Main Stage" value={form.boarding_point} onChange={e=>setForm({...form, boarding_point:e.target.value})} required />
               <input className="input" placeholder="Drop-off Point e.g. Nairobi - Kencom" value={form.dropoff_point} onChange={e=>setForm({...form, dropoff_point:e.target.value})} required />
-              <input className="input" placeholder="Next of Kin Name" value={form.next_of_kin_name} onChange={e=>setForm({...form, next_of_kin_name:e.target.value})} required />
               <input className="input" placeholder="Next of Kin Phone e.g. 0712345678" value={form.next_of_kin_phone} onChange={e=>setForm({...form, next_of_kin_phone:e.target.value})} required />
+              </div>
 
               <p className="seat-label">Pick Your Seat(s) - Tap to select</p>
               <p className="seats-left-info">{selectedBus.available_seats} seats left out of {selectedBus.total_seats} • Green = Free • Grey = Booked • Orange = Your Pick</p>
@@ -305,7 +305,7 @@ const payNow = async () => {
           <p>{booking.passenger_phone}</p>
           <p>ID: {booking.id_number}</p>
           <p>Boarding: {booking.boarding_point} → Drop-off: {booking.dropoff_point}</p>
-          <p>Next of Kin: {booking.next_of_kin_name} - {booking.next_of_kin_phone}</p>
+          <p>Next of Kin: {booking.next_of_kin_phone}</p>
           <p>Car ID: {booking.bus} | Seats: {booking.seats_booked} | Total: <strong className="green">Ksh {booking.total_amount}</strong></p>
           <p className="booked-date">Booked: {new Date(booking.booking_date).toLocaleString()}</p>
 
