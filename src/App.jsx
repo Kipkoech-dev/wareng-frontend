@@ -27,6 +27,7 @@ function Home() {
   const [createdBooking, setCreatedBooking] = useState(null)
   const [searchFrom, setSearchFrom] = useState('All')
   const navigate = useNavigate()
+  const [lastBookingId, setLastBookingId] = useState(null)
 
   const loadBuses = () => { 
   fetch(API + '/buses/').then(r=>r.json()).then(setBuses);
@@ -36,7 +37,11 @@ const bookedSeats = selectedBus ? bookings
   .filter(b => b.bus === selectedBus.id || b.bus_details?.id === selectedBus.id)
   .flatMap(b => (b.seat_numbers || "").split(",").map(s => parseInt(s.trim())).filter(n => !isNaN(n)))
   : [];
-  useEffect(()=>{loadBuses()}, [])
+  useEffect(()=>{
+  loadBuses()
+  const savedId = localStorage.getItem('wareng_last_booking')
+  if(savedId) setLastBookingId(savedId)
+}, [])
 
   const openBus = (bus) => {
     setSelectedBus(bus)
@@ -67,6 +72,8 @@ const handleBooking = async (e) => {
     })
     if(res.ok){
       const saved = await res.json()
+      localStorage.setItem('wareng_last_booking', saved.id);
+      localStorage.setItem('wareng_last_phone', saved.passenger_phone); 
       setCreatedBooking({...saved, bus_name: selectedBus.bus_name, route: `${selectedBus.source} → ${selectedBus.destination}`})
       setSelectedBus(null); setPickedSeats([]); loadBuses()
     } else {
@@ -93,6 +100,19 @@ const handleBooking = async (e) => {
       </div>
 
       <div className="track-link-wrap"><Link to="/track" className="track-link">Track My Booking</Link></div>
+      {lastBookingId && (
+        <div style={{background:'#fff3cd', border:'2px solid #f59e0b', borderRadius:'12px', padding:'12px', margin:'10px 16px', textAlign:'center'}}>
+          <strong>Welcome back!</strong><br/>
+          Your last booking is <strong>#{lastBookingId}</strong>
+          <br/>
+          <button onClick={()=>navigate('/track/' + lastBookingId)} style={{marginTop:'8px', background:'#16a34a', color:'#fff', border:'none', padding:'10px 18px', borderRadius:'8px', fontWeight:'bold'}}>
+            View My Booking #{lastBookingId}
+          </button>
+          <button onClick={()=>{localStorage.removeItem('wareng_last_booking'); setLastBookingId(null)}} style={{marginLeft:'8px', background:'transparent', border:'none', color:'#666', fontSize:'12px'}}>
+            Hide
+          </button>
+        </div>
+      )}
 
       <div className="search-box">
         <label>From:</label>
@@ -206,7 +226,12 @@ const handleBooking = async (e) => {
               <button onClick={()=>{navigator.clipboard.writeText(trackingLink); alert('Link copied! Send via WhatsApp')}} className="btn-whatsapp">Copy Link</button>
               <button onClick={()=>navigate('/track/' + createdBooking.id)} className="btn-pay">Pay Now</button>
             </div>
-            <button onClick={()=>setCreatedBooking(null)} className="btn-close">Close</button>
+            <button onClick={()=>{
+              const ok = window.confirm(
+                `⚠️ Wait!\n\nYour Booking ID is #${createdBooking.id}\n\nHave you screenshot it or sent it to your WhatsApp?\n\nPress OK to close, Cancel to stay and copy it.`
+              );
+              if(ok) setCreatedBooking(null);
+            }} className="btn-close">Close</button>
           </div>
         </div>
       )}
