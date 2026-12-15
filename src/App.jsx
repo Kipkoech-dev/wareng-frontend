@@ -67,7 +67,7 @@ const handleBooking = async (e) => {
     })
     if(res.ok){
       const saved = await res.json()
-      setCreatedBooking({...saved, bus_name: selectedBus.bus_name, route: selectedBus.route})
+      setCreatedBooking({...saved, bus_name: selectedBus.bus_name, route: `${selectedBus.source} → ${selectedBus.destination}`})
       setSelectedBus(null); setPickedSeats([]); loadBuses()
     } else {
       const errData = await res.json().catch(()=>({}))
@@ -200,7 +200,7 @@ const handleBooking = async (e) => {
           <div className="success-card">
             <div className="big-emoji">Booking Created!</div><h2>WARENG SACCO</h2>
             <p>ID: <strong>#{createdBooking.id}</strong> - {createdBooking.route}</p>
-            <p>Seats: <strong>{createdBooking.seats}</strong> - Total: <strong>Ksh {createdBooking.total_amount}</strong></p>
+            <p>Seats: <strong>{createdBooking.seat_numbers}</strong> - Total: <strong>Ksh {createdBooking.total_amount}</strong></p>
             <div className="link-box"><strong>Customer Tracking Link:</strong><br/>{trackingLink}</div>
             <div className="form-row">
               <button onClick={()=>{navigator.clipboard.writeText(trackingLink); alert('Link copied! Send via WhatsApp')}} className="btn-whatsapp">Copy Link</button>
