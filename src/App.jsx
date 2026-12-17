@@ -53,6 +53,13 @@ const handleBooking = async (e) => {
   e.preventDefault()
   if(isBooking) return
   if(pickedSeats.length === 0){ alert('Please pick at least 1 seat'); return }
+
+  if (form.passenger_phone.length !== 10) {
+  alert('Please enter a correct M-Pesa number. Example: 0712345678');
+  return;
+}
+  const ok = window.confirm('M-Pesa pop-up will go to ' + form.passenger_phone + '. Is this your M-Pesa number you are holding? Click OK to continue, Cancel to change number.');
+  if (!ok) return;
   setIsBooking(true)
   try {
     const res = await fetch(API + '/bookings/', {
@@ -149,7 +156,7 @@ const handleBooking = async (e) => {
             <form onSubmit={handleBooking}>
               <div className="form-grid">
               <input className="input" placeholder="Full Name" value={form.passenger_name} onChange={e=>setForm({...form, passenger_name:e.target.value})} required />
-              <input className="input" placeholder="Phone e.g. 07..." value={form.passenger_phone} onChange={e=>setForm({...form, passenger_phone:e.target.value})} required />
+              <input className="input" placeholder="M-pesa number e.g. 07..." value={form.passenger_phone} onChange={e=>setForm({...form, passenger_phone:e.target.value})} required />
               <input className="input" placeholder="ID / Passport Number" value={form.id_number} onChange={e=>setForm({...form, id_number:e.target.value})} required />
               <input className="input" placeholder="Boarding Point e.g. Eldoret" value={form.boarding_point} onChange={e=>setForm({...form, boarding_point:e.target.value})} required />
               <input className="input" placeholder="Drop-off Point e.g. Nairobi" value={form.dropoff_point} onChange={e=>setForm({...form, dropoff_point:e.target.value})} required />
