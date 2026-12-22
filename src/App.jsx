@@ -158,9 +158,9 @@ const handleBooking = async (e) => {
               <input className="input" placeholder="Full Name" value={form.passenger_name} onChange={e=>setForm({...form, passenger_name:e.target.value})} required />
               <input className="input" placeholder="M-pesa number e.g 07..." value={form.passenger_phone} onChange={e=>setForm({...form, passenger_phone:e.target.value})} required />
               <input className="input" placeholder="ID / Passport Number" value={form.id_number} onChange={e=>setForm({...form, id_number:e.target.value})} required />
-              <input className="input" placeholder="Boarding Point e.g Eldoret" value={form.boarding_point} onChange={e=>setForm({...form, boarding_point:e.target.value})} required />
-              <input className="input" placeholder="Drop-off Point e.g Nairobi" value={form.dropoff_point} onChange={e=>setForm({...form, dropoff_point:e.target.value})} required />
-              <input className="input" placeholder="Next of Kin Phone e.g 07..." value={form.next_of_kin_phone} onChange={e=>setForm({...form, next_of_kin_phone:e.target.value})} required />
+              <input className="input" placeholder="Boarding Point e.g Eldy" value={form.boarding_point} onChange={e=>setForm({...form, boarding_point:e.target.value})} required />
+              <input className="input" placeholder="Drop-off Point e.g Nai" value={form.dropoff_point} onChange={e=>setForm({...form, dropoff_point:e.target.value})} required />
+              <input className="input" placeholder="Next of Kin No e.g 07..." value={form.next_of_kin_phone} onChange={e=>setForm({...form, next_of_kin_phone:e.target.value})} required />
               </div>
 
               <p className="seat-label">Pick Your Seat(s) - Tap to select</p>
